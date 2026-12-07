@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALERTA</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:monospace}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px;box-sizing:border-box;color:#0f0;text-align:center;pointer-events:none}
+h1{color:#f33;font-size:1.5em;margin:0;animation:p 1s infinite}
+@keyframes p{50%{opacity:.3}}
+#log{text-align:left;font-size:.9em;max-width:380px;width:100%;text-shadow:0 0 6px #000}
+button{display:none;pointer-events:auto;padding:12px 22px;font-size:1em}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <h1>⚠ ESTÁS SIENDO HACKEADO ⚠</h1>
+  <div id="log"></div>
+  <button id="b">Cerrar</button>
+</div>
+<script>
+const c=document.getElementById("c"),x=c.getContext("2d");
+let W,H,cx,cy,R;
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;cx=W/2;cy=H/2;R=Math.min(W,H)*0.09}
+size();addEventListener("resize",size);
+
+const ps=[];
+function spawn(p){
+  p.a=Math.random()*6.283;
+  p.r=R*2+Math.random()*Math.max(W,H)*0.6;
+  p.s=0.5+Math.random()*1.5;
+  p.h=190+Math.random()*60;
+  return p;
+}
+for(let i=0;i<900;i++)ps.push(spawn({}));
+
+function frame(){
+  x.fillStyle="rgba(0,0,0,0.18)";
+  x.fillRect(0,0,W,H);
+  for(const p of ps){
+    p.a+=8/p.r;
+    p.r-=p.s*(0.3+40/p.r);
+    if(p.r<R*0.8)spawn(p);
+    const px=cx+Math.cos(p.a)*p.r;
+    const py=cy+Math.sin(p.a)*p.r*0.35;
+    const light=50+Math.min(40,(R*3/p.r)*20);
+    x.fillStyle="hsl("+p.h+",100%,"+light+"%)";
+    x.fillRect(px,py,1.6,1.6);
+  }
+  x.beginPath();
+  x.arc(cx,cy,R*0.9,0,6.283);
+  x.fillStyle="#000";
+  x.fill();
+  x.strokeStyle="rgba(255,190,110,.85)";
+  x.lineWidth=2;
+  x.shadowColor="#fa4";
+  x.shadowBlur=18;
+  x.stroke();
+  x.shadowBlur=0;
+  requestAnimationFrame(frame);
+}
+frame();
+
+const m=[
+"Conectando al dispositivo...",
+"Dispositivo detectado: "+navigator.platform,
+"Accediendo a fotos... 43%",
+"Leyendo mensajes... 78%",
+"Descargando contactos... 100%",
+"Enviando todo a un servidor secreto..."
+];
+let i=0;
+const l=document.getElementById("log"),b=document.getElementById("b");
+const t=setInterval(()=>{
+  if(i<m.length){l.innerHTML+="> "+m[i++]+"<br>"}
+  else{clearInterval(t);b.style.display="inline-block"}
+},1500);
+
+document.body.addEventListener("click",()=>{
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+},{once:true});
+b.addEventListener("click",()=>{
+  document.getElementById("ui").innerHTML="<h1 style='color:#0f0;animation:none'>😂 Era una broma</h1>";
+});
+</script>
+</body>
+</html>
